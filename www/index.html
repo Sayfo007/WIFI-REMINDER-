@@ -181,11 +181,12 @@ async function initLocation(){
     if (P.Geolocation){
       let perm = await P.Geolocation.checkPermissions();
       if (perm.location !== 'granted' && perm.coarseLocation !== 'granted') perm = await P.Geolocation.requestPermissions();
+      $('loc').textContent = 'Perm: ' + perm.location;
       if (perm.location === 'denied' && perm.coarseLocation === 'denied'){
         $('loc').textContent = 'Tap to allow'; toast('Location is blocked. Allow it in Settings > Apps > Wi‑Fi Reminder > Permissions'); return }
       watching = true;
       P.Geolocation.watchPosition({ enableHighAccuracy:true, timeout:20000 }, (p, err) => {
-        if (p) onPos(p); else if (err) $('loc').textContent = 'No signal';
+        if (p) onPos(p); else if (err) $('loc').textContent = (err.message || 'No signal').slice(0,28);
       });
     } else if (navigator.geolocation){
       watching = true;
