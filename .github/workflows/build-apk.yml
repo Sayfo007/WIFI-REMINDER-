@@ -23,11 +23,19 @@ jobs:
         run: npm install
       - name: Add Android platform
         run: npx cap add android
-      - name: Add Wi-Fi helper (native code)
+      - name: Add native code (Wi-Fi helper and background service)
         run: |
           D=android/app/src/main/java/com/allaboutandroid/wifireminder
           mkdir -p $D
-          cp WifiHelper.java MainActivity.java $D/
+          cp WifiHelper.java WifiWatchService.java MainActivity.java $D/
+      - name: Add notification icon
+        run: |
+          mkdir -p android/app/src/main/res/drawable
+          cat > android/app/src/main/res/drawable/ic_stat_wifi.xml <<'XML'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+            <path android:fillColor="#FFFFFF" android:pathData="M1,9l2,2c4.97,-4.97 13.03,-4.97 18,0l2,-2C16.93,2.93 7.08,2.93 1,9zM9,17l3,3 3,-3c-1.65,-1.66 -4.34,-1.66 -6,0zM5,13l2,2c2.76,-2.76 7.24,-2.76 10,0l2,-2C15.14,9.14 8.87,9.14 5,13z"/>
+          </vector>
+          XML
       - name: Copy logo into the app (if you uploaded logo.png)
         run: |
           W=$(node -p "require('./capacitor.config.json').webDir")
@@ -38,13 +46,32 @@ jobs:
           python make_icon.py
       - name: Sync web files and plugins
         run: npx cap sync android
-      - name: Add Android permissions
+      - name: Register service, permissions and queries in the manifest
         run: |
-          M=android/app/src/main/AndroidManifest.xml
-          for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION ACCESS_BACKGROUND_LOCATION ACCESS_NETWORK_STATE ACCESS_WIFI_STATE CHANGE_WIFI_STATE POST_NOTIFICATIONS FOREGROUND_SERVICE FOREGROUND_SERVICE_LOCATION REQUEST_IGNORE_BATTERY_OPTIMIZATIONS VIBRATE WAKE_LOCK; do
-            grep -q "android.permission.$p" $M || sed -i "s#</manifest>#    <uses-permission android:name=\"android.permission.$p\" />\n</manifest>#" $M
-          done
-          grep permission $M
+          python - <<'PY'
+          p = 'android/app/src/main/AndroidManifest.xml'
+          s = open(p).read()
+          perms = ['ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'ACCESS_BACKGROUND_LOCATION',
+                   'ACCESS_NETWORK_STATE', 'ACCESS_WIFI_STATE', 'CHANGE_WIFI_STATE', 'POST_NOTIFICATIONS',
+                   'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_LOCATION', 'REQUEST_IGNORE_BATTERY_OPTIMIZATIONS',
+                   'RECEIVE_BOOT_COMPLETED', 'VIBRATE', 'WAKE_LOCK']
+          add = ''.join('    <uses-permission android:name="android.permission.%s" />\n' % x
+                        for x in perms if 'android.permission.' + x + '"' not in s)
+          comp = (
+              '    <service android:name="com.allaboutandroid.wifireminder.WifiWatchService" android:exported="false" android:foregroundServiceType="location" />\n'
+              '    <receiver android:name="com.allaboutandroid.wifireminder.WifiWatchService$BootReceiver" android:exported="true">\n'
+              '        <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>\n'
+              '    </receiver>\n')
+          queries = (
+              '    <queries>\n'
+              '        <intent><action android:name="android.settings.panel.action.INTERNET_CONNECTIVITY" /></intent>\n'
+              '        <intent><action android:name="android.settings.WIFI_SETTINGS" /></intent>\n'
+              '    </queries>\n')
+          s = s.replace('</application>', comp + '</application>', 1)
+          s = s.replace('</manifest>', add + queries + '</manifest>', 1)
+          open(p, 'w').write(s)
+          print(s)
+          PY
       - name: Build debug APK
         working-directory: android
         run: ./gradlew assembleDebug
