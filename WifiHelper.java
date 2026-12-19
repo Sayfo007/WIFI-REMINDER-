@@ -2,11 +2,14 @@ package com.allaboutandroid.wifireminder;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.net.Uri;
 import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.PowerManager;
 import android.provider.Settings;
+
+import androidx.core.content.ContextCompat;
 
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -16,6 +19,10 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 
 @CapacitorPlugin(name = "WifiHelper")
 public class WifiHelper extends Plugin {
+
+    private SharedPreferences prefs() {
+        return getContext().getSharedPreferences(WifiWatchService.PREFS, Context.MODE_PRIVATE);
+    }
 
     @SuppressWarnings("deprecation")
     @PluginMethod
@@ -39,6 +46,54 @@ public class WifiHelper extends Plugin {
             } catch (Exception e2) {
                 call.reject(e2.getMessage());
             }
+        }
+    }
+
+    /** Saves the places so the background service can read them. */
+    @PluginMethod
+    public void syncPlaces(PluginCall call) {
+        String places = call.getString("places", "[]");
+        Integer cooldown = call.getInt("cooldown", 10);
+        prefs().edit().putString("places", places).putInt("cooldown", cooldown == null ? 10 : cooldown).apply();
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void startWatcher(PluginCall call) {
+        try {
+            Context c = getContext();
+            prefs().edit().putBoolean("enabled", true).apply();
+            ContextCompat.startForegroundService(c, new Intent(c, WifiWatchService.class));
+            call.resolve();
+        } catch (Exception e) {
+            call.reject(e.getMessage());
+        }
+    }
+
+    @PluginMethod
+    public void stopWatcher(PluginCall call) {
+        Context c = getContext();
+        prefs().edit().putBoolean("enabled", false).apply();
+        c.stopService(new Intent(c, WifiWatchService.class));
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void testNotification(PluginCall call) {
+        WifiWatchService.postReminder(getContext(), "Test reminder", "Using mobile data. Tap to turn on Wi-Fi.");
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void openAppSettings(PluginCall call) {
+        try {
+            Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+            i.setData(Uri.parse("package:" + getContext().getPackageName()));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject(e.getMessage());
         }
     }
 
