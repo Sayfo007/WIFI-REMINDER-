@@ -58,7 +58,7 @@ jobs:
           add = ''.join('    <uses-permission android:name="android.permission.%s" />\n' % x
                         for x in perms if 'android.permission.' + x + '"' not in s)
           comp = (
-              '    <service android:name="com.allaboutandroid.wifireminder.WifiWatchService" android:exported="false" android:foregroundServiceType="location" />\n'
+              '    <service android:name="com.allaboutandroid.wifireminder.WifiWatchService" android:exported="false" android:stopWithTask="false" android:foregroundServiceType="location" />\n'
               '    <receiver android:name="com.allaboutandroid.wifireminder.WifiWatchService$BootReceiver" android:exported="true">\n'
               '        <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>\n'
               '    </receiver>\n')
