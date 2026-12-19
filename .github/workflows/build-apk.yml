@@ -22,6 +22,13 @@ jobs:
         run: npx cap add android
       - name: Sync web files and plugins
         run: npx cap sync android
+      - name: Add Android permissions
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION ACCESS_NETWORK_STATE POST_NOTIFICATIONS; do
+            grep -q "android.permission.$p" $M || sed -i "s#</manifest>#    <uses-permission android:name=\"android.permission.$p\" />\n</manifest>#" $M
+          done
+          grep permission $M
       - name: Build debug APK
         working-directory: android
         run: ./gradlew assembleDebug
