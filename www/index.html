@@ -17,15 +17,25 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
 body{background:var(--bg);color:var(--text);font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  padding:max(18px,env(safe-area-inset-top)) 18px max(28px,env(safe-area-inset-bottom));min-height:100vh;max-width:520px;margin:0 auto}
-header{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 16px}
+  padding:max(14px,env(safe-area-inset-top)) 18px max(32px,env(safe-area-inset-bottom));min-height:100vh;max-width:520px;margin:0 auto}
+
+/* Splash */
+#splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  background:linear-gradient(160deg,#4f46e5,#8b5cf6);color:#fff;transition:opacity .45s}
+#splash.hide{opacity:0;pointer-events:none}
+#splash svg{width:120px;height:120px;filter:drop-shadow(0 14px 30px rgba(0,0,0,.35));animation:pop .7s ease-out}
+#splash h1{margin:6px 0 0;font-size:1.5rem;letter-spacing:-.02em}
+#splash p{margin:0;font-size:.95rem;letter-spacing:.25em;font-weight:700;opacity:.92}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+
+header{display:flex;align-items:flex-end;justify-content:space-between;margin:0 2px 16px}
+.by{font-size:.62rem;letter-spacing:.2em;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:2px}
 header h1{font-size:1.25rem;margin:0;font-weight:700;letter-spacing:-.02em}
 header small{color:var(--muted);font-size:.8rem}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--muted);box-shadow:0 0 0 4px var(--line)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--muted);box-shadow:0 0 0 4px var(--line);margin-bottom:6px}
 .dot.live{background:var(--ok);box-shadow:0 0 0 4px rgba(16,185,129,.2)}
 
-/* Hero */
-.hero{border-radius:28px;padding:28px 22px 24px;color:#fff;text-align:center;position:relative;overflow:hidden;
+.hero{border-radius:28px;padding:26px 22px 22px;color:#fff;text-align:center;position:relative;overflow:hidden;
   background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:var(--shadow);transition:background .4s}
 .hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.12)}
 .hero::before{width:220px;height:220px;top:-90px;right:-70px}
@@ -34,24 +44,21 @@ header small{color:var(--muted);font-size:.8rem}
 .hero.warn{background:linear-gradient(135deg,var(--warn),var(--warn2))}
 .hero.away{background:linear-gradient(135deg,var(--away),var(--away2))}
 .hero > *{position:relative;z-index:1}
-.icon{width:84px;height:84px;margin:0 auto 14px;border-radius:50%;background:rgba(255,255,255,.2);
-  display:grid;place-items:center;backdrop-filter:blur(6px)}
+.icon{width:80px;height:80px;margin:0 auto 12px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;backdrop-filter:blur(6px)}
 .hero.warn .icon{animation:pulse 1.6s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%{box-shadow:0 0 0 22px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
-.icon svg{width:42px;height:42px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.icon svg{width:40px;height:40px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .hero h2{margin:0 0 6px;font-size:1.4rem;font-weight:700;letter-spacing:-.02em}
-.hero p{margin:0;opacity:.9;font-size:.95rem}
+.hero p{margin:0;opacity:.92;font-size:.95rem}
+.herobtn{margin-top:16px;border:0;border-radius:14px;padding:13px 22px;font-size:1rem;font-weight:700;font-family:inherit;background:#fff;color:var(--warn2);box-shadow:0 8px 20px rgba(0,0,0,.2)}
+.herobtn[hidden]{display:none}
 
-/* Cards */
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 .tile{background:var(--surface);border-radius:20px;padding:16px;box-shadow:var(--shadow);border:1px solid var(--line)}
 .tile .k{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
 .tile .v{font-size:1.05rem;font-weight:700;margin-top:6px;letter-spacing:-.01em}
-.tile.wide{grid-column:span 2}
-.bar{height:8px;border-radius:8px;background:var(--line);margin-top:12px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .5s}
 
-.section{margin-top:18px}
+.section{margin-top:20px}
 .section h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 4px 8px;font-weight:700}
 .panel{background:var(--surface);border-radius:22px;padding:6px 16px;box-shadow:var(--shadow);border:1px solid var(--line)}
 .item{padding:14px 0;border-bottom:1px solid var(--line)}
@@ -59,68 +66,110 @@ header small{color:var(--muted);font-size:.8rem}
 .item .t{font-weight:600;font-size:.95rem}
 .item .d{color:var(--muted);font-size:.8rem;margin-top:2px}
 
+.place{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:12px 12px 12px 14px;margin-bottom:10px;box-shadow:var(--shadow)}
+.place.here{border-color:var(--ok);box-shadow:0 0 0 2px rgba(16,185,129,.18),var(--shadow)}
+.pe{font-size:1.6rem;width:44px;height:44px;display:grid;place-items:center;background:var(--bg);border-radius:14px}
+.pi{flex:1;min-width:0}
+.pn{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pd{color:var(--muted);font-size:.78rem;margin-top:2px}
+.ib{border:0;background:var(--bg);color:var(--text);width:38px;height:38px;border-radius:12px;font-size:1.05rem}
+.sw{position:relative;width:46px;height:28px;flex:none}
+.sw input{opacity:0;width:100%;height:100%;margin:0;position:absolute;z-index:2}
+.sw span{position:absolute;inset:0;background:var(--line);border-radius:30px;transition:.2s}
+.sw span::after{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.sw input:checked + span{background:var(--ok)}
+.sw input:checked + span::after{transform:translateX(18px)}
+.empty{color:var(--muted);font-size:.9rem;background:var(--surface);border:1px dashed var(--line);border-radius:20px;padding:20px;text-align:center;margin-bottom:10px}
+
 .seg{display:flex;background:var(--bg);border-radius:12px;padding:4px;margin-top:10px;gap:4px}
 .seg button{flex:1;border:0;background:transparent;color:var(--muted);padding:9px 0;border-radius:9px;font-size:.85rem;font-weight:600;font-family:inherit}
 .seg button.on{background:var(--surface);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.12)}
 
-.btn{width:100%;border:0;border-radius:16px;padding:16px;font-size:1rem;font-weight:700;font-family:inherit;margin-top:12px;
-  display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .1s}
+.btn{width:100%;border:0;border-radius:16px;padding:15px;font-size:1rem;font-weight:700;font-family:inherit;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .1s}
 .btn:active{transform:scale(.98)}
-.btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 8px 20px rgba(99,102,241,.35)}
 .btn.ghost{background:var(--surface);color:var(--text);border:1px solid var(--line)}
 .btn.danger{background:transparent;color:var(--warn);border:1px solid rgba(244,63,94,.35)}
-.toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translate(-50%,120px);background:#0f172a;color:#fff;
-  padding:12px 20px;border-radius:30px;font-size:.9rem;font-weight:600;transition:transform .3s;z-index:9;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.tip{color:var(--muted);font-size:.78rem;margin:10px 4px 0;line-height:1.45}
+
+.toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translate(-50%,140px);background:#0f172a;color:#fff;padding:12px 20px;border-radius:30px;font-size:.9rem;font-weight:600;transition:transform .3s;z-index:150;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:90%;text-align:center}
 .toast.show{transform:translate(-50%,0)}
+
+/* Sheet */
+.sheetwrap{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:90;display:none;align-items:flex-end}
+.sheetwrap.open{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:520px;margin:0 auto;border-radius:28px 28px 0 0;padding:20px 18px max(22px,env(safe-area-inset-bottom));max-height:92vh;overflow:auto;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+.sheet h3{margin:0 0 12px;font-size:1.15rem;text-transform:none;letter-spacing:-.01em;color:var(--text)}
+.sheet input[type=text]{width:100%;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:1rem;font-family:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:30px;padding:8px 12px;font-size:.85rem;font-weight:600;font-family:inherit}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.lbl{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin-top:12px}
 </style>
 </head>
 <body>
 
+<div id="splash">
+  <svg viewBox="0 0 100 100" aria-label="logo">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs>
+    <rect width="100" height="100" rx="24" fill="url(#g)"/>
+    <g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round">
+      <path d="M40.1 52.1A14 14 0 0 1 59.9 52.1"/><path d="M33 45A24 24 0 0 1 67 45"/><path d="M26 38A34 34 0 0 1 74 38"/>
+    </g>
+    <path d="M42 72L50 65L58 72V81H42Z" fill="#fff"/>
+  </svg>
+  <h1>Wi‑Fi Reminder</h1>
+  <p>by SAYFODROID</p>
+</div>
+
 <header>
-  <div><h1>Wi‑Fi Reminder</h1><small>Save data when you’re home</small></div>
-  <span class="dot" id="live" title="Live"></span>
+  <div><div class="by">by SAYFODROID</div><h1>Wi‑Fi Reminder</h1><small>Save data wherever you are</small></div>
+  <span class="dot" id="live"></span>
 </header>
 
 <section id="hero" class="hero">
   <div class="icon" id="icon"></div>
   <h2 id="title">Checking…</h2>
   <p id="sub">Getting things ready</p>
+  <button class="herobtn" id="wifiBtn" hidden>📶 Turn on Wi‑Fi</button>
 </section>
 
 <div class="grid">
   <div class="tile"><div class="k">Connection</div><div class="v" id="net">…</div></div>
-  <div class="tile"><div class="k">GPS</div><div class="v" id="loc">…</div></div>
-  <div class="tile wide">
-    <div class="k">Distance from home</div>
-    <div class="v" id="dist">—</div>
-    <div class="bar"><i id="barfill"></i></div>
-  </div>
+  <div class="tile" id="gpsTile"><div class="k">GPS</div><div class="v" id="loc">…</div></div>
+  <div class="tile" style="grid-column:span 2"><div class="k">Nearest place</div><div class="v" id="near">—</div></div>
 </div>
 
 <div class="section">
-  <h3>Home</h3>
-  <button class="btn primary" id="setHome">
-    <svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>
-    Set current location as Home
-  </button>
-  <button class="btn danger" id="clearHome">Remove Home</button>
-  <div class="d" style="color:var(--muted);font-size:.8rem;margin:10px 4px 0" id="homeTxt">Not set. Stand inside your home with GPS on, then tap the button above.</div>
+  <h3>My places</h3>
+  <div id="places"></div>
+  <button class="btn primary" id="addPlace">＋ Add a place here</button>
+  <div class="tip">Add Home, Work, Office, a café… anywhere you have Wi‑Fi. Use the switch to turn reminders on or off for each place.</div>
 </div>
 
 <div class="section">
   <h3>Settings</h3>
   <div class="panel">
-    <div class="item"><div class="t">Home radius</div><div class="d">How close counts as “at home”</div>
-      <div class="seg" id="radiusSeg"><button data-v="50">50 m</button><button data-v="100">100 m</button><button data-v="200">200 m</button><button data-v="500">500 m</button></div></div>
-    <div class="item"><div class="t">Remind me every</div><div class="d">Time between reminders</div>
+    <div class="item"><div class="t">Remind me every</div><div class="d">Time between reminders at the same place</div>
       <div class="seg" id="coolSeg"><button data-v="1">1 min</button><button data-v="5">5 min</button><button data-v="10">10 min</button><button data-v="30">30 min</button></div></div>
   </div>
-  <button class="btn ghost" id="test">
-    <svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21a2 2 0 004 0"/></svg>
-    Send test reminder
-  </button>
+  <button class="btn ghost" id="bgBtn">🔋 Keep running in the background</button>
+  <button class="btn ghost" id="test">🔔 Send test reminder</button>
+  <div class="tip">While running, a small notification “Wi‑Fi Reminder is active” stays in your notification bar. That is what keeps it alive. Tap a reminder to open the Wi‑Fi switch.</div>
 </div>
+
+<div class="sheetwrap" id="sheet"><div class="sheet">
+  <h3 id="sheetTitle">Add a place</h3>
+  <input type="text" id="pName" maxlength="24" placeholder="Name, e.g. Office" autocomplete="off">
+  <div class="chips" id="emojiRow"></div>
+  <div class="lbl">Radius</div>
+  <div class="seg" id="radRow"><button data-v="50">50 m</button><button data-v="100">100 m</button><button data-v="200">200 m</button><button data-v="500">500 m</button></div>
+  <button class="btn ghost" id="moveBtn">📍 Move this place to where I am now</button>
+  <button class="btn primary" id="saveP">Save</button>
+  <button class="btn danger" id="delP">Delete place</button>
+  <button class="btn ghost" id="cancelP">Cancel</button>
+</div></div>
 
 <div class="toast" id="toast"></div>
 
@@ -139,7 +188,18 @@ const store = {
   get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d }catch(e){ return d } },
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)) }catch(e){} }
 };
-let state = { net:'unknown', pos:null, home:store.get('home',null), radius:store.get('radius',100), cooldown:store.get('cooldown',10), lastNotify:0 };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+/* ---------- State ---------- */
+let state = { net:'unknown', pos:null, locMsg:'', places:store.get('places', null), cooldown:store.get('cooldown', 10), last:{} };
+if (!state.places){
+  state.places = [];
+  const oldHome = store.get('home', null);
+  if (oldHome) state.places.push({ id:uid(), name:'Home', emoji:'🏠', lat:oldHome.lat, lon:oldHome.lon, radius:store.get('radius', 100), remind:true });
+  store.set('places', state.places);
+}
+const savePlaces = () => store.set('places', state.places);
 
 const ICONS = {
   wifi:'<svg viewBox="0 0 24 24"><path d="M2 8.8a15 15 0 0120 0"/><path d="M5 12.5a10 10 0 0114 0"/><path d="M8.5 16.2a5 5 0 017 0"/><circle cx="12" cy="19.5" r="1"/></svg>',
@@ -148,8 +208,17 @@ const ICONS = {
   home:'<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>',
   gps:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>'
 };
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('show'),2600); }
+function fmt(d){ return d < 1000 ? Math.round(d) + ' m' : (d/1000).toFixed(1) + ' km'; }
+function distM(a, b){
+  const R = 6371000, r = x => x * Math.PI / 180;
+  const dLat = r(b.lat-a.lat), dLon = r(b.lon-a.lon);
+  const h = Math.sin(dLat/2)**2 + Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLon/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h));
+}
 
-function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2200); }
+/* ---------- Splash (2 seconds) ---------- */
+setTimeout(() => { $('splash').classList.add('hide'); setTimeout(() => $('splash').remove(), 500); }, 2000);
 
 /* ---------- Network ---------- */
 function normalizeNet(t, connected){
@@ -172,101 +241,197 @@ async function initNetwork(){
   }catch(e){}
 }
 
-/* ---------- Location ---------- */
-function onPos(p){ state.pos = { lat:p.coords.latitude, lon:p.coords.longitude, acc:p.coords.accuracy }; $('live').classList.add('live'); render(); }
+/* ---------- Location (keeps running in the background) ---------- */
 let watching = false;
+function onPos(p){ state.pos = { lat:p.coords.latitude, lon:p.coords.longitude, acc:p.coords.accuracy }; state.locMsg=''; $('live').classList.add('live'); render(); }
 async function initLocation(){
   if (watching) return;
   try{
-    if (P.Geolocation){
+    if (P.BackgroundGeolocation){
+      watching = true;
+      await P.BackgroundGeolocation.addWatcher({
+        backgroundTitle:'Wi‑Fi Reminder is active',
+        backgroundMessage:'Watching your saved places',
+        requestPermissions:true, stale:false, distanceFilter:15
+      }, (loc, err) => {
+        if (err){
+          if (err.code === 'NOT_AUTHORIZED'){ state.locMsg='Tap to allow'; watching=false; toast('Allow location, ideally “All the time”'); render(); }
+          return;
+        }
+        if (loc) onPos({ coords:{ latitude:loc.latitude, longitude:loc.longitude, accuracy:loc.accuracy } });
+      });
+    } else if (P.Geolocation){
       let perm = await P.Geolocation.checkPermissions();
       if (perm.location !== 'granted' && perm.coarseLocation !== 'granted') perm = await P.Geolocation.requestPermissions();
-      $('loc').textContent = 'Perm: ' + perm.location;
-      if (perm.location === 'denied' && perm.coarseLocation === 'denied'){
-        $('loc').textContent = 'Tap to allow'; toast('Location is blocked. Allow it in Settings > Apps > Wi‑Fi Reminder > Permissions'); return }
+      if (perm.location === 'denied' && perm.coarseLocation === 'denied'){ state.locMsg='Tap to allow'; render(); return }
       watching = true;
-      P.Geolocation.watchPosition({ enableHighAccuracy:true, timeout:20000 }, (p, err) => {
-        if (p) onPos(p); else if (err) $('loc').textContent = (err.message || 'No signal').slice(0,28);
-      });
+      P.Geolocation.watchPosition({ enableHighAccuracy:true, timeout:20000 }, (p, err) => { if (p) onPos(p) });
     } else if (navigator.geolocation){
       watching = true;
-      navigator.geolocation.watchPosition(onPos, e => { $('loc').textContent = 'Tap to retry'; watching = false },
+      navigator.geolocation.watchPosition(onPos, () => { state.locMsg='Tap to retry'; watching=false; render(); },
         { enableHighAccuracy:true, maximumAge:10000, timeout:20000 });
-    } else $('loc').textContent = 'Not supported';
-  }catch(e){ $('loc').textContent = 'Tap to retry'; watching = false }
-}
-function distM(a, b){
-  const R = 6371000, r = x => x * Math.PI / 180;
-  const dLat = r(b.lat-a.lat), dLon = r(b.lon-a.lon);
-  const h = Math.sin(dLat/2)**2 + Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLon/2)**2;
-  return 2*R*Math.asin(Math.sqrt(h));
+    } else { state.locMsg='Not supported'; }
+  }catch(e){ state.locMsg='Tap to retry'; watching=false; }
+  render();
 }
 
-/* ---------- Reminder ---------- */
+/* ---------- Notifications & Wi‑Fi switch ---------- */
+async function openWifi(){
+  try{ if (P.WifiHelper){ await P.WifiHelper.openWifiPanel(); return } }catch(e){}
+  toast('Turn on Wi‑Fi from your quick settings');
+}
 async function initNotifications(){
-  try{ if (P.LocalNotifications) await P.LocalNotifications.requestPermissions();
-       else if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); }catch(e){}
+  try{
+    const LN = P.LocalNotifications;
+    if (LN){
+      LN.addListener('localNotificationActionPerformed', () => openWifi());
+      await LN.requestPermissions();
+      await LN.createChannel({ id:'wifi-reminders', name:'Wi‑Fi reminders', description:'Reminds you to use Wi‑Fi', importance:5, visibility:1, vibration:true });
+    } else if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+  }catch(e){}
 }
 async function notify(title, body){
   try{ navigator.vibrate && navigator.vibrate([300,150,300]) }catch(e){}
   try{
-    if (P.LocalNotifications) await P.LocalNotifications.schedule({ notifications:[{ id:Math.floor(Date.now()%2147483647), title, body }] });
+    if (P.LocalNotifications) await P.LocalNotifications.schedule({ notifications:[{ id:Math.floor(Date.now()%2147483647), title, body, channelId:'wifi-reminders' }] });
     else if ('Notification' in window && Notification.permission === 'granted') new Notification(title, { body });
   }catch(e){}
 }
 
-/* ---------- UI ---------- */
-const NET_LABEL = { wifi:'Wi‑Fi', cellular:'Mobile data', none:'Offline', unknown:'Unknown' };
-function setHero(cls, icon, title, sub){
-  $('hero').className = 'hero ' + cls; $('icon').innerHTML = ICONS[icon]; $('title').textContent = title; $('sub').textContent = sub;
+/* ---------- Logic + UI ---------- */
+function setHero(cls, icon, title, sub, btn){
+  $('hero').className = 'hero ' + cls; $('icon').innerHTML = ICONS[icon]; $('title').textContent = title; $('sub').textContent = sub; $('wifiBtn').hidden = !btn;
 }
+const NET_LABEL = { wifi:'Wi‑Fi', cellular:'Mobile data', none:'Offline', unknown:'Unknown' };
+
 function render(){
   $('net').textContent = NET_LABEL[state.net];
-  $('loc').textContent = state.pos ? '±' + Math.round(state.pos.acc) + ' m' : 'Searching…';
-  $('homeTxt').textContent = state.home
-    ? 'Home saved at ' + state.home.lat.toFixed(4) + ', ' + state.home.lon.toFixed(4)
-    : 'Not set. Stand inside your home with GPS on, then tap the button above.';
+  $('loc').textContent = state.pos ? '±' + Math.round(state.pos.acc) + ' m' : (state.locMsg || 'Searching…');
 
-  let atHome = false, d = null;
-  if (state.pos && state.home){ d = distM(state.pos, state.home); atHome = d <= state.radius; }
-  $('dist').textContent = d == null ? '—' : (d < 1000 ? Math.round(d) + ' m' : (d/1000).toFixed(1) + ' km');
-  $('barfill').style.width = d == null ? '0%' : Math.max(4, Math.min(100, 100 - (d / (state.radius * 6)) * 100)) + '%';
+  let best = null, nearest = null;
+  if (state.pos){
+    for (const p of state.places){
+      const d = distM(state.pos, p);
+      if (!nearest || d < nearest.d) nearest = { p, d };
+      if (d <= p.radius && (!best || d < best.d)) best = { p, d };
+    }
+  }
+  $('near').textContent = nearest ? nearest.p.emoji + ' ' + nearest.p.name + ' · ' + fmt(nearest.d) : '—';
+  renderPlaces();
 
-  if (!state.home) return setHero('', 'home', 'Set your home', 'Tap “Set current location as Home” below');
-  if (!state.pos)  return setHero('', 'gps', 'Finding you…', 'Waiting for a GPS signal');
-  if (!atHome)     return setHero('away', 'away', 'You’re out and about', 'Mobile data is fine away from home');
-  if (state.net === 'wifi') return setHero('ok', 'wifi', 'All good!', 'You’re home and on Wi‑Fi');
+  if (!state.places.length) return setHero('', 'home', 'Add your first place', 'Tap “Add a place here” below', false);
+  if (!state.pos)  return setHero('', 'gps', 'Finding you…', 'Waiting for a GPS signal', false);
+  if (!best)       return setHero('away', 'away', 'You’re out and about', 'Mobile data is fine away from your places', false);
+  const p = best.p, label = p.emoji + ' ' + p.name;
+  if (!p.remind)   return setHero('away', 'away', 'At ' + p.name, 'Reminders are off for this place', false);
+  if (state.net === 'wifi') return setHero('ok', 'wifi', 'All good!', 'You’re at ' + label + ' and on Wi‑Fi', false);
   if (state.net === 'cellular' || state.net === 'none'){
-    setHero('warn', 'warn', 'Switch to Wi‑Fi', 'You’re home but using mobile data');
+    setHero('warn', 'warn', 'Switch to Wi‑Fi', 'You’re at ' + label + ' using mobile data', true);
     const now = Date.now();
-    if (now - state.lastNotify > state.cooldown * 60000){
-      state.lastNotify = now;
-      notify('You’re home 🏠', 'You’re using mobile data. Turn on Wi‑Fi to save data.');
+    if (now - (state.last[p.id] || 0) > state.cooldown * 60000){
+      state.last[p.id] = now;
+      notify('You’re at ' + p.name + ' ' + p.emoji, 'Using mobile data. Tap to turn on Wi‑Fi.');
     }
     return;
   }
-  setHero('', 'home', 'You’re home', 'Connection type unknown');
+  setHero('', 'home', 'You’re at ' + p.name, 'Connection type unknown', false);
 }
 
-function seg(id, key, getter, setter){
-  const el = $(id);
-  const paint = () => el.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v === getter()));
-  el.onclick = e => { const b = e.target.closest('button'); if (!b) return; setter(+b.dataset.v); store.set(key, +b.dataset.v); paint(); render(); };
-  paint();
+function renderPlaces(){
+  const el = $('places');
+  if (!state.places.length){ el.innerHTML = '<div class="empty">No places yet. Stand at home, work or a café and tap “Add a place here”.</div>'; return }
+  el.innerHTML = state.places.map(p => {
+    const d = state.pos ? distM(state.pos, p) : null, here = d != null && d <= p.radius;
+    return '<div class="place' + (here ? ' here' : '') + '" data-id="' + p.id + '">' +
+      '<div class="pe">' + esc(p.emoji) + '</div>' +
+      '<div class="pi"><div class="pn">' + esc(p.name) + '</div><div class="pd">' + (here ? 'You’re here' : d == null ? 'Distance unknown' : fmt(d) + ' away') + ' · ' + p.radius + ' m</div></div>' +
+      '<label class="sw"><input type="checkbox" data-act="tog"' + (p.remind ? ' checked' : '') + '><span></span></label>' +
+      '<button class="ib" data-act="edit" aria-label="Edit">✎</button></div>';
+  }).join('');
 }
-seg('radiusSeg','radius',()=>state.radius,v=>state.radius=v);
-seg('coolSeg','cooldown',()=>state.cooldown,v=>state.cooldown=v);
+$('places').addEventListener('click', e => { const b = e.target.closest('[data-act=edit]'); if (b) openSheet(b.closest('.place').dataset.id); });
+$('places').addEventListener('change', e => {
+  if (e.target.dataset.act !== 'tog') return;
+  const p = state.places.find(x => x.id === e.target.closest('.place').dataset.id);
+  if (p){ p.remind = e.target.checked; savePlaces(); render(); }
+});
 
-$('setHome').onclick = () => {
-  if (!state.pos){ toast('Waiting for GPS — make sure location is on'); return }
-  state.home = { lat:state.pos.lat, lon:state.pos.lon }; store.set('home', state.home); toast('Home saved ✓'); render();
+/* ---------- Add / edit sheet ---------- */
+const PRESETS = [['🏠','Home'],['💼','Work'],['🏢','Office'],['☕','Café'],['🏋️','Gym'],['🎓','School'],['🛒','Shop'],['📍','Place']];
+let sh = { id:null, emoji:'🏠', radius:100 };
+function paintSheet(){
+  $('emojiRow').innerHTML = PRESETS.map(([e,l]) => '<button class="chip' + (sh.emoji === e ? ' on' : '') + '" data-e="' + e + '" data-l="' + l + '">' + e + ' ' + l + '</button>').join('');
+  $('radRow').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v === sh.radius));
+}
+function openSheet(id){
+  const p = id ? state.places.find(x => x.id === id) : null;
+  sh = { id: id || null, emoji: p ? p.emoji : (state.places.length ? '💼' : '🏠'), radius: p ? p.radius : 100 };
+  $('sheetTitle').textContent = p ? 'Edit place' : 'Add a place';
+  $('pName').value = p ? p.name : (PRESETS.find(x => x[0] === sh.emoji) || [,''])[1];
+  $('moveBtn').style.display = p ? 'flex' : 'none';
+  $('delP').style.display = p ? 'flex' : 'none';
+  $('delP').textContent = 'Delete place'; $('delP').dataset.sure = '';
+  paintSheet(); $('sheet').classList.add('open');
+}
+const closeSheet = () => $('sheet').classList.remove('open');
+$('emojiRow').onclick = e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  const prev = (PRESETS.find(x => x[0] === sh.emoji) || [,''])[1], cur = $('pName').value.trim();
+  sh.emoji = b.dataset.e;
+  if (!cur || cur === prev) $('pName').value = b.dataset.l;
+  paintSheet();
 };
-$('clearHome').onclick = () => { state.home = null; store.set('home', null); toast('Home removed'); render(); };
-$('loc').parentElement.onclick = () => { initNotifications(); initLocation(); };
-$('test').onclick = () => { notify('Test reminder 🔔', 'Use Wi‑Fi when you’re at home!'); toast('Reminder sent'); };
+$('radRow').onclick = e => { const b = e.target.closest('button'); if (!b) return; sh.radius = +b.dataset.v; paintSheet(); };
+$('addPlace').onclick = () => {
+  if (!state.pos){ toast('Waiting for GPS. Make sure location is on'); initLocation(); return }
+  openSheet(null);
+};
+$('cancelP').onclick = closeSheet;
+$('sheet').onclick = e => { if (e.target === $('sheet')) closeSheet(); };
+$('moveBtn').onclick = () => {
+  if (!state.pos){ toast('Waiting for GPS'); return }
+  const p = state.places.find(x => x.id === sh.id); if (!p) return;
+  p.lat = state.pos.lat; p.lon = state.pos.lon; savePlaces(); toast('Location updated ✓'); render();
+};
+$('saveP').onclick = () => {
+  const name = $('pName').value.trim() || (PRESETS.find(x => x[0] === sh.emoji) || [,'Place'])[1];
+  if (sh.id){
+    const p = state.places.find(x => x.id === sh.id);
+    if (p){ p.name = name; p.emoji = sh.emoji; p.radius = sh.radius; }
+  } else {
+    if (!state.pos){ toast('Waiting for GPS'); return }
+    state.places.push({ id:uid(), name, emoji:sh.emoji, lat:state.pos.lat, lon:state.pos.lon, radius:sh.radius, remind:true });
+  }
+  savePlaces(); closeSheet(); toast('Saved ✓'); render();
+};
+$('delP').onclick = () => {
+  if (!$('delP').dataset.sure){ $('delP').dataset.sure = '1'; $('delP').textContent = 'Tap again to delete'; return }
+  state.places = state.places.filter(x => x.id !== sh.id); savePlaces(); closeSheet(); toast('Place deleted'); render();
+};
 
-setHero('', 'gps', 'Checking…', 'Getting things ready');
-(async () => { await initNotifications(); await initNetwork(); await initLocation(); render(); setInterval(render, 15000); })();
+/* ---------- Settings ---------- */
+(function(){
+  const el = $('coolSeg');
+  const paint = () => el.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v === state.cooldown));
+  el.onclick = e => { const b = e.target.closest('button'); if (!b) return; state.cooldown = +b.dataset.v; store.set('cooldown', state.cooldown); paint(); };
+  paint();
+})();
+$('wifiBtn').onclick = openWifi;
+$('test').onclick = () => { notify('Test reminder 🔔', 'Tap to turn on Wi‑Fi.'); toast('Reminder sent'); };
+$('gpsTile').onclick = () => { initNotifications(); initLocation(); if (P.BackgroundGeolocation && state.locMsg === 'Tap to allow' && P.BackgroundGeolocation.openSettings) P.BackgroundGeolocation.openSettings(); };
+$('bgBtn').onclick = async () => {
+  try{
+    if (!P.WifiHelper){ toast('This works in the installed app'); return }
+    const r = await P.WifiHelper.requestBatteryExemption();
+    toast(r.granted ? 'Already allowed ✓' : 'Choose “Allow” on the next screen');
+  }catch(e){ toast('Open Settings > Battery for this app'); }
+};
+
+/* ---------- Start ---------- */
+(async () => {
+  await initNotifications(); await initNetwork(); await initLocation();
+  render(); setInterval(render, 15000);
+})();
 </script>
 </body>
 </html>
