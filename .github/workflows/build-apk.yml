@@ -16,16 +16,28 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Install dependencies
         run: npm install
       - name: Add Android platform
         run: npx cap add android
+      - name: Add Wi-Fi helper (native code)
+        run: |
+          D=android/app/src/main/java/com/allaboutandroid/wifireminder
+          mkdir -p $D
+          cp WifiHelper.java MainActivity.java $D/
+      - name: Create app icon
+        run: |
+          pip install pillow
+          python make_icon.py
       - name: Sync web files and plugins
         run: npx cap sync android
       - name: Add Android permissions
         run: |
           M=android/app/src/main/AndroidManifest.xml
-          for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION ACCESS_NETWORK_STATE POST_NOTIFICATIONS; do
+          for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION ACCESS_BACKGROUND_LOCATION ACCESS_NETWORK_STATE ACCESS_WIFI_STATE CHANGE_WIFI_STATE POST_NOTIFICATIONS FOREGROUND_SERVICE FOREGROUND_SERVICE_LOCATION REQUEST_IGNORE_BATTERY_OPTIMIZATIONS VIBRATE WAKE_LOCK; do
             grep -q "android.permission.$p" $M || sed -i "s#</manifest>#    <uses-permission android:name=\"android.permission.$p\" />\n</manifest>#" $M
           done
           grep permission $M
