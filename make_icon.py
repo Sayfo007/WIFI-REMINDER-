@@ -46,11 +46,11 @@ def background(size):
     return ImageOps.colorize(g, C1, C2).convert("RGBA")
 
 def foreground(size):
-    return fit_logo(size, 0.60) if LOGO else glyph(size, 1.0)
+    return fit_logo(size, 0.78) if LOGO else glyph(size, 1.0)
 
 def legacy(size, round_=False):
     bg = background(size)
-    fg = fit_logo(size, 0.80) if LOGO else glyph(size, 1.45)
+    fg = fit_logo(size, 1.12) if LOGO else glyph(size, 1.45)
     bg.alpha_composite(fg)
     mask = Image.new("L", (size * 4, size * 4), 0)
     m = ImageDraw.Draw(mask)
