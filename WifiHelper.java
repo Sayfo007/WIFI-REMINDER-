@@ -58,6 +58,29 @@ public class WifiHelper extends Plugin {
         call.resolve();
     }
 
+    /** Latest location the background service has, so the app can show it instantly. */
+    @PluginMethod
+    public void getLastLocation(PluginCall call) {
+        JSObject r = new JSObject();
+        try {
+            SharedPreferences sp = prefs();
+            String lat = sp.getString("lastLat", null);
+            String lon = sp.getString("lastLon", null);
+            if (lat == null || lon == null) {
+                r.put("hasFix", false);
+            } else {
+                r.put("hasFix", true);
+                r.put("lat", Double.parseDouble(lat));
+                r.put("lon", Double.parseDouble(lon));
+                r.put("acc", (double) sp.getFloat("lastAcc", 0f));
+                r.put("time", sp.getLong("lastTime", 0L));
+            }
+        } catch (Exception e) {
+            r.put("hasFix", false);
+        }
+        call.resolve(r);
+    }
+
     @PluginMethod
     public void startWatcher(PluginCall call) {
         try {

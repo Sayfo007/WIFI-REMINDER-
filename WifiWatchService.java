@@ -1,6 +1,7 @@
 package com.allaboutandroid.wifireminder;
 
 import android.Manifest;
+import android.app.AlarmManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -42,6 +43,7 @@ public class WifiWatchService extends Service {
     static final String PREFS = "wifireminder_native";
     static final String CH_ACTIVE = "wifi_active";
     static final String CH_ALERT = "wifi_alerts";
+    static final String ACTION_RESTART = "com.allaboutandroid.wifireminder.RESTART";
 
     private LocationManager lm;
     private ConnectivityManager cm;
@@ -53,12 +55,13 @@ public class WifiWatchService extends Service {
         @Override
         public void run() {
             check();
+            scheduleWatchdog(WifiWatchService.this, 10 * 60000L);
             handler.postDelayed(this, 60000);
         }
     };
 
     private final LocationListener listener = new LocationListener() {
-        @Override public void onLocationChanged(Location l) { last = l; check(); }
+        @Override public void onLocationChanged(Location l) { last = l; saveLast(l); check(); }
         @Override public void onProviderEnabled(String p) { }
         @Override public void onProviderDisabled(String p) { }
         @Override public void onStatusChanged(String p, int s, Bundle b) { }
@@ -81,7 +84,15 @@ public class WifiWatchService extends Service {
         }
         startUpdates();
         startNetworkWatch();
+        scheduleWatchdog(this, 10 * 60000L);
         handler.postDelayed(tick, 15000);
+    }
+
+    /** Called when the app is cleared from recent apps: make sure we come back. */
+    @Override
+    public void onTaskRemoved(Intent rootIntent) {
+        scheduleWatchdog(this, 5000L);
+        super.onTaskRemoved(rootIntent);
     }
 
     @Override
@@ -94,6 +105,9 @@ public class WifiWatchService extends Service {
 
     @Override
     public void onDestroy() {
+        try {
+            if (getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean("enabled", false)) scheduleWatchdog(this, 3000L);
+        } catch (Exception e) { }
         handler.removeCallbacksAndMessages(null);
         try { if (lm != null) lm.removeUpdates(listener); } catch (Exception e) { }
         try { if (cm != null && netCb != null) cm.unregisterNetworkCallback(netCb); } catch (Exception e) { }
@@ -109,23 +123,30 @@ public class WifiWatchService extends Service {
             if (!fine && !coarse) return;
             try {
                 if (lm.getAllProviders().contains(LocationManager.NETWORK_PROVIDER)) {
-                    lm.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 60000L, 0f, listener, Looper.getMainLooper());
+                    lm.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 30000L, 0f, listener, Looper.getMainLooper());
                 }
             } catch (Exception e) { }
             try {
                 if (fine && lm.getAllProviders().contains(LocationManager.GPS_PROVIDER)) {
-                    lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 60000L, 20f, listener, Looper.getMainLooper());
+                    lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 30000L, 10f, listener, Looper.getMainLooper());
                 }
             } catch (Exception e) { }
-            for (String prov : new String[]{LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER}) {
+            try {
+                if (lm.getAllProviders().contains(LocationManager.PASSIVE_PROVIDER)) {
+                    // free fixes whenever any other app gets a location
+                    lm.requestLocationUpdates(LocationManager.PASSIVE_PROVIDER, 0L, 0f, listener, Looper.getMainLooper());
+                }
+            } catch (Exception e) { }
+            for (String prov : new String[]{LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER, LocationManager.PASSIVE_PROVIDER}) {
                 try {
                     Location l = lm.getLastKnownLocation(prov);
-                    if (l != null && System.currentTimeMillis() - l.getTime() < 30 * 60000L
+                    if (l != null && System.currentTimeMillis() - l.getTime() < 60 * 60000L
                             && (last == null || l.getTime() > last.getTime())) {
                         last = l;
                     }
                 } catch (Exception e) { }
             }
+            if (last != null) { saveLast(last); check(); }
         } catch (Exception e) { }
     }
 
@@ -165,7 +186,7 @@ public class WifiWatchService extends Service {
 
     private void check() {
         if (last == null) return;
-        if (last.hasAccuracy() && last.getAccuracy() > 250f) return;
+        if (last.hasAccuracy() && last.getAccuracy() > 300f) return;
         try {
             SharedPreferences sp = getSharedPreferences(PREFS, MODE_PRIVATE);
             JSONArray arr = new JSONArray(sp.getString("places", "[]"));
@@ -190,6 +211,30 @@ public class WifiWatchService extends Service {
             if (now - sp.getLong("last_" + bestId, 0L) < cooldown * 60000L) return;
             sp.edit().putLong("last_" + bestId, now).apply();
             postReminder(this, "You're at " + bestName + " " + bestEmoji, "Using mobile data. Tap to turn on Wi-Fi.");
+        } catch (Exception e) { }
+    }
+
+    private void saveLast(Location l) {
+        try {
+            getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                    .putString("lastLat", String.valueOf(l.getLatitude()))
+                    .putString("lastLon", String.valueOf(l.getLongitude()))
+                    .putFloat("lastAcc", l.hasAccuracy() ? l.getAccuracy() : 0f)
+                    .putLong("lastTime", l.getTime()).apply();
+        } catch (Exception e) { }
+    }
+
+    /** Asks Android to start this service again later (a safety net if it gets killed). */
+    static void scheduleWatchdog(Context ctx, long delayMs) {
+        try {
+            AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+            if (am == null) return;
+            Intent i = new Intent(ctx, BootReceiver.class);
+            i.setAction(ACTION_RESTART);
+            PendingIntent pi = PendingIntent.getBroadcast(ctx, 3, i, flags());
+            long at = System.currentTimeMillis() + delayMs;
+            if (Build.VERSION.SDK_INT >= 23) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+            else am.set(AlarmManager.RTC_WAKEUP, at, pi);
         } catch (Exception e) { }
     }
 
@@ -256,7 +301,7 @@ public class WifiWatchService extends Service {
         } catch (Exception e) { }
     }
 
-    /** Restarts the service after the phone reboots. */
+    /** Restarts the service after a reboot, or when the watchdog alarm fires. */
     public static class BootReceiver extends BroadcastReceiver {
         @Override
         public void onReceive(Context c, Intent i) {
