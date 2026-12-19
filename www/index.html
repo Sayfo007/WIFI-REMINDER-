@@ -255,6 +255,8 @@ async function initLocation(){
       if (perm.location !== 'granted' && perm.coarseLocation !== 'granted') perm = await P.Geolocation.requestPermissions();
       if (perm.location === 'denied' && perm.coarseLocation === 'denied'){ state.locMsg='Tap to allow'; render(); return }
       watching = true;
+      // quick rough fix first, then the accurate one
+      P.Geolocation.getCurrentPosition({ enableHighAccuracy:false, timeout:8000, maximumAge:600000 }).then(onPos).catch(() => {});
       P.Geolocation.watchPosition({ enableHighAccuracy:true, timeout:20000 }, (p, err) => { if (p) onPos(p) });
       startNative();
     } else if (navigator.geolocation){
@@ -280,9 +282,18 @@ async function initNotifications(){
 function syncNative(){
   try{ if (P.WifiHelper) P.WifiHelper.syncPlaces({ places: JSON.stringify(state.places), cooldown: state.cooldown }); }catch(e){}
 }
+async function pullNative(){
+  try{
+    if (!P.WifiHelper || state.pos) return;
+    const r = await P.WifiHelper.getLastLocation();
+    if (r && r.hasFix) onPos({ coords:{ latitude:r.lat, longitude:r.lon, accuracy:r.acc || 100 } });
+  }catch(e){}
+}
 async function startNative(){
   syncNative();
   try{ if (P.WifiHelper) await P.WifiHelper.startWatcher(); }catch(e){}
+  pullNative();
+  const fast = setInterval(() => { if (state.pos){ clearInterval(fast); return } pullNative(); }, 2000);
 }
 function webNotify(title, body){
   try{ navigator.vibrate && navigator.vibrate([300,150,300]) }catch(e){}
