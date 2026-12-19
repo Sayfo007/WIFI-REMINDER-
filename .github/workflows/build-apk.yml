@@ -28,6 +28,10 @@ jobs:
           D=android/app/src/main/java/com/allaboutandroid/wifireminder
           mkdir -p $D
           cp WifiHelper.java MainActivity.java $D/
+      - name: Copy logo into the app (if you uploaded logo.png)
+        run: |
+          W=$(node -p "require('./capacitor.config.json').webDir")
+          if [ -f logo.png ]; then cp logo.png "$W/logo.png"; fi
       - name: Create app icon
         run: |
           pip install pillow
